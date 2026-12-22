@@ -44,7 +44,7 @@ const viewer = (() => {
     stageElement.querySelector('.expand').onclick = expand;
     try {
       library ??= script('vendor/three.min.js');
-      const [,bytes] = await Promise.all([library,modelData(url(model,model.file))]);
+      const [, ...bytes] = await Promise.all([library, ...model.parts.map(part=>modelData(url(model,part.file)))]);
       if(current !== session) return;
       draw(session,model,bytes);
     } catch(error) {
@@ -58,10 +58,13 @@ const viewer = (() => {
 
   function draw(session,model,bytes) {
     const host = session.stage;
-    const geometry = new Three.STLLoader().parse(bytes);
-    geometry.center();
+    const loader = new Three.STLLoader();
+    const geometries = bytes.map(data=>loader.parse(data));
+    const geometry = geometries[0];
+    const view = model.view || {};
     geometry.computeBoundingSphere();
-    geometry.scale(...Array(3).fill(1/geometry.boundingSphere.radius));
+    const radius = view.radius ?? geometry.boundingSphere.radius;
+    const center = view.center ? new Three.Vector3(...view.center) : geometry.boundingSphere.center.clone();
     const renderer = new Three.WebGLRenderer({alpha:true,antialias:true});
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     const canvas = renderer.domElement;
@@ -71,10 +74,42 @@ const viewer = (() => {
     const camera = new Three.PerspectiveCamera(40,1,0.02,50);
     camera.position.z = 3.8;
     scene.add(camera);
-    const material = new Three.MeshStandardMaterial({color:0xff6315,roughness:0.56});
+    const material = new Three.MeshStandardMaterial({color:view.color ?? 0xff6315,roughness:0.56});
     const mesh = new Three.Mesh(geometry,material);
-    mesh.rotation.set(-0.83,0,0.19);
-    mesh.rotateOnWorldAxis(new Three.Vector3(0,0,1),0.44);
+    mesh.scale.setScalar(1/radius);
+    if(view.rotation) mesh.rotation.set(...view.rotation);
+    else {
+      mesh.rotation.set(-0.83,0,0.19);
+      mesh.rotateOnWorldAxis(new Three.Vector3(0,0,1),0.44);
+    }
+
+    // Keep all pieces in the same millimetre coordinate system.
+    const pieces = geometries.map((shape,i)=>{
+      const part = model.parts[i];
+      if(part.rotateY) shape.rotateY(part.rotateY);
+      if(part.position) shape.translate(...part.position);
+      const piece = i===0 ? mesh : new Three.Mesh(shape,material);
+      if(i) mesh.add(piece);
+      piece.castShadow = piece.receiveShadow = true;
+      return piece;
+    });
+    const slide = document.createElement('button');
+    slide.className = 'slide-part';
+    const travel = model.parts.map(part=>new Three.Vector3(...(part.slide || [0,0,0])));
+    const closedCenter = geometry.boundingSphere.center.clone();
+    let opened = true;
+    function positionParts(open) {
+      opened = open;
+      const pivot = open ? center : closedCenter;
+      mesh.position.copy(pivot).multiplyScalar(-1/radius).applyQuaternion(mesh.quaternion);
+      pieces.slice(1).forEach((piece,i)=>piece.position.copy(travel[i+1]).multiplyScalar(open ? 1 : 0));
+      slide.textContent = open ? 'Close lid' : 'Open lid';
+    }
+    positionParts(true);
+    if(model.parts.some(part=>part.slide)) {
+      slide.onclick = ()=>{ positionParts(!opened); render(); };
+      host.append(slide);
+    }
     scene.add(mesh);
     // Studio lights stay relative to the camera as the part turns.
     scene.add(new Three.AmbientLight(0xffffff,0.48));
@@ -93,7 +128,7 @@ const viewer = (() => {
     light(4,-2,-2,0.65);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = Three.PCFSoftShadowMap;
-    mesh.castShadow = mesh.receiveShadow = key.castShadow = true;
+    key.castShadow = true;
     Object.assign(key.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:0.1,far:30});
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.mapSize.set(1024,1024);
@@ -110,13 +145,14 @@ const viewer = (() => {
     reset.title = 'Reset view';
     reset.setAttribute('aria-label',reset.title);
     reset.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>';
-    reset.onclick = canvas.ondblclick = ()=>controls.reset();
-    canvas.onkeydown = e=>{if(e.key==='Home'){e.preventDefault();controls.reset()}};
+    reset.onclick = canvas.ondblclick = ()=>{ positionParts(true); controls.reset(); };
+    canvas.onkeydown = e=>{if(e.key==='Home'){e.preventDefault();reset.click()}};
     const hint = document.createElement('small');
     hint.textContent = matchMedia('(pointer:coarse)').matches
       ? 'Two fingers to pan or zoom'
       : 'Drag to rotate · Shift + drag to pan · Scroll to zoom';
-    host.append(canvas,reset,hint);
+    host.prepend(canvas);
+    host.append(reset,hint);
 
     const origin = new Three.Vector3();
     const axes = [new Three.Vector3(1,0,0),new Three.Vector3(0,1,0),new Three.Vector3(0,0,1)];
@@ -157,7 +193,8 @@ const viewer = (() => {
       observer.disconnect();
       controls.dispose();
       key.shadow.dispose();
-      geometry.dispose();
+      geometries.forEach(shape=>shape.dispose());
+      slide.remove();
       material.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

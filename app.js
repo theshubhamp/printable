@@ -23,13 +23,17 @@ function stage(m, interactive=false) {
     <img src="${url(m,m.poster)}" alt="${m.title}">${axis}<span class="expand">${icon('expand')}</span></button>`;
 }
 function details(m, full=false) {
-  const href = full ? `href="${url(m,m.file)}" download` : `href="#${m.id}"`;
+  const actions = full
+    ? `<div class="downloads">${m.parts.map(part=>
+      `<a class="action" href="${url(m,part.file)}" download>${part.label} ${icon('download')}</a>`
+    ).join('')}</div>`
+    : `<a class="action" href="#${m.id}">View model ${icon('arrow')}</a>`;
   return `<div class="info">
     <div class="category">${m.category}</div>
     ${full ? `<h1>${m.title}</h1>` : `<h2><a href="#${m.id}">${m.title}</a></h2>`}
     <p>${m.summary}</p>
     <dl>${m.specs.map(([term,value])=>`<div><dt>${term}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <a class="action" ${href}>${full ? 'Download STL '+icon('download') : 'View model '+icon('arrow')}</a>
+    ${actions}
   </div>`;
 }
 let layout = 'grid';
@@ -51,8 +55,11 @@ function library() {
 const backLink = `<a class="back" href="#models">${icon('back')} All models</a>`;
 function modelPage(m) {
   main.innerHTML = `${backLink}<article>${stage(m,true)}${details(m,true)}</article>
-    <section class="story"><h2>Why I built it</h2><div><p>${m.story}</p><p><strong>Designed for</strong> ${m.target}</p></div></section>
-    <section class="sources"><h2>Source photos</h2><div class="photos">
+    <section class="story"><h2>Why I built it</h2><div><p>${m.story}</p><p><strong>Designed for</strong> ${m.target}</p>
+      ${m.print ? `<p><strong>Printing</strong> ${m.print}</p>` : ''}
+      ${m.project ? `<p><a href="${m.project}">View the project on GitHub</a></p>` : ''}
+    </div></section>
+    <section class="sources"><h2>${m.sourceTitle || 'Source photos'}</h2><div class="photos">
     ${m.photos.map(([file,label],i)=>`<button data-photo="${i}"><img src="${url(m,file)}" alt="">${label}</button>`).join('')}
     </div></section>`;
   viewer.mount(m,main.querySelector('.live'));

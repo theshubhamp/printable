@@ -7,12 +7,36 @@ const models = [{
   story: 'My shredder stopped working when the teeth on this gear wore down. I traced the teeth that were still intact and repeated that shape all the way around. The tricky bit was the star in the middle. I printed just the hub to test the fit, and an extra 0.5 mm did the trick.',
   target: 'Amazon Basics AB-PS-10CO paper shredder',
   specs: [['Diameter', '54.4 mm'], ['Thickness', '10.41 mm'], ['Material', 'PETG']],
-  file: 'Gear-33T-0.5mm.stl',
+  parts: [{file: 'Gear-33T-0.5mm.stl', label: 'Download STL'}],
   poster: 'render.webp',
   photos: [
     ['assembly.webp', 'Measuring the original gear'],
     ['socket.webp', 'Worn teeth and star socket'],
     ['bore.webp', 'Reverse side of the original'],
     ['label.webp', 'Shredder model number']
+  ]
+}, {
+  id: 'esp32-tank-sensor',
+  title: 'ESP32 tank sensor case',
+  category: 'Electronics enclosure',
+  summary: 'A screwless case with a sliding lid for the board that monitors my water tank.',
+  story: 'I wanted to check the water level in Home Assistant and keep the electronics tucked away. The antenna was longer than the board, so I made the case tall enough to stick it to the inside of the lid. The board slides onto two rails, and the sensor wires come out through the little teardrop on top.',
+  target: 'Seeed Studio XIAO ESP32-S3',
+  project: 'https://github.com/theshubhamp/esp32-tank-sensor',
+  print: 'Print both parts as supplied, at 100% scale with no supports. I designed the friction fit for a 0.4 mm nozzle and 0.2 mm layers.',
+  specs: [['Length', '28.8 mm'], ['Width', '25.8 mm'], ['Height', '46.4 mm']],
+  parts: [
+    {file: 'case_body.stl', label: 'Body STL'},
+    // Undo the flat print orientation from case.py, then slide along +Y.
+    {file: 'case_lid.stl', label: 'Lid STL', rotateY: Math.PI/2, position: [12.5,0,44.68], slide: [0,29,0]}
+  ],
+  view: {color: 0x139ca1, rotation: [-1.13,0,-0.995], center: [3,13,23.2], radius: 36},
+  poster: 'render.webp',
+  sourceTitle: 'CAD views and wiring',
+  photos: [
+    ['case_iso.png', 'Case body'],
+    ['case_open_end.png', 'Board rails and USB-C opening'],
+    ['case_cover.png', 'Sliding lid'],
+    ['circuit.png', 'Tank sensor wiring']
   ]
 }];

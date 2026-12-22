@@ -153,3 +153,13 @@ dialog button{font-size:25px;background:var(--control);width:44px;height:44px;bo
 .live .axis circle{cx:30;cy:28}
 .live .axis text{text-anchor:middle;dominant-baseline:middle}
 .live small{background:var(--panel);border-radius:5px;padding:2px 4px}
+
+.downloads{display:flex;flex-wrap:wrap;gap:10px}
+.downloads .action:not(:only-child){padding:13px 16px;gap:12px}
+.story a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.slide-part{position:absolute;top:21px;left:22px;padding:8px 14px;background:var(--control);color:var(--ink);border-radius:8px;font-size:14px;font-weight:500;box-shadow:0 1px 4px #1112}
+#model-view .slide-part{top:14px}
+@media(max-width:740px){
+  .slide-part{top:13px;left:14px;padding:7px 12px;font-size:13px}
+  .downloads .action:not(:only-child){font-size:14px;padding:12px;gap:7px}
+}

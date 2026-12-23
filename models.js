@@ -16,6 +16,25 @@ const models = [{
     ['label.webp', 'Shredder model number']
   ]
 }, {
+  id: 'fridge-divider',
+  title: 'Universal fridge divider',
+  category: 'Kitchen storage',
+  summary: 'A one-piece divider that clips onto the 4 mm rim of all three door bins in my fridge.',
+  story: 'My fridge door has three different bin heights, but the bins are all the same depth. I made one short divider I could move between them. The first clip felt loose, so I made it wider and tightened the grip. I took 3 mm off the back, too, because the first print pushed the bin out slightly.',
+  target: 'Samsung RT45HG6A22SLHL door bins, 135 mm deep with a 4 mm rim.',
+  print: 'I used transparent PETG. The reinforced clip and panel print together as one piece, flat on the bed.',
+  specs: [['Height', '40 mm'], ['Reach', '131 mm'], ['Material', 'PETG']],
+  parts: [{file: 'Fixed_40H_131D.stl', label: 'Download STL'}],
+  view: {color: 0x5078db, rotation: [0.6354,0.1776,-0.58425], radius: 64},
+  poster: 'render.webp',
+  sourceTitle: 'Design details',
+  photos: [
+    ['study.webp', 'Earlier one-piece sizes'],
+    ['clip.webp', 'Integrated rim clip'],
+    ['profile.webp', 'Reinforced edges'],
+    ['flat.webp', 'Print orientation']
+  ]
+}, {
   id: 'esp32-tank-sensor',
   title: 'ESP32 tank sensor case',
   category: 'Electronics enclosure',

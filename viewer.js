@@ -85,9 +85,6 @@ const viewer = (() => {
 
     // Keep all pieces in the same millimetre coordinate system.
     const pieces = geometries.map((shape,i)=>{
-      const part = model.parts[i];
-      if(part.rotateY) shape.rotateY(part.rotateY);
-      if(part.position) shape.translate(...part.position);
       const piece = i===0 ? mesh : new Three.Mesh(shape,material);
       if(i) mesh.add(piece);
       piece.castShadow = piece.receiveShadow = true;
@@ -95,18 +92,22 @@ const viewer = (() => {
     });
     const slide = document.createElement('button');
     slide.className = 'slide-part';
-    const travel = model.parts.map(part=>new Three.Vector3(...(part.slide || [0,0,0])));
     const closedCenter = geometry.boundingSphere.center.clone();
     let opened = true;
     function positionParts(open) {
       opened = open;
       const pivot = open ? center : closedCenter;
       mesh.position.copy(pivot).multiplyScalar(-1/radius).applyQuaternion(mesh.quaternion);
-      pieces.slice(1).forEach((piece,i)=>piece.position.copy(travel[i+1]).multiplyScalar(open ? 1 : 0));
-      slide.textContent = open ? 'Close lid' : 'Open lid';
+      pieces.slice(1).forEach((piece,i)=>{
+        const part = model.parts[i+1];
+        const pose = open ? part : (part.fitted ?? part);
+        piece.position.set(...(pose.position ?? [0,0,0]));
+        piece.rotation.set(...(pose.rotation ?? part.rotation ?? [0,0,0]));
+      });
+      if(view.toggle) slide.textContent = view.toggle[open ? 0 : 1];
     }
     positionParts(true);
-    if(model.parts.some(part=>part.slide)) {
+    if(view.toggle) {
       slide.onclick = ()=>{ positionParts(!opened); render(); };
       host.append(slide);
     }

@@ -1,5 +1,29 @@
 // Add a record per design. Files live under models/<id>/.
 const models = [{
+  id: 'basket-mount',
+  title: 'Basket wall mount',
+  category: 'Replacement part',
+  summary: 'A threaded plug base and twist cap for a wall-mounted storage basket.',
+  story: 'The stud on my basket mount snapped. I measured the broken piece, then realized it was shorter than the bracket it had to pass through. I made the new stud long enough to reach 8 mm into the cap and kept the round back plate just 1 mm thick.',
+  target: 'A basket with 8 mm mounting holes and 12.5 mm thick brackets.',
+  print: 'Print two matching sets in PETG, with the studs and cap ribs facing up. The base needs separate adhesive. This prototype hasn’t been load-tested.',
+  specs: [['Base Ø', '65 mm'], ['Cap Ø', '36.5 mm'], ['Material', 'PETG']],
+  parts: [
+    {file: 'Wall_base_1mm_v4.stl', label: 'Base STL'},
+    // Flip the cap and align the 2 mm pitch threads across the 12.5 mm bracket.
+    {file: 'Twist_cap_v3.stl', label: 'Cap STL', position: [48,30,0],
+      fitted: {position: [0,0,27.1], rotation: [Math.PI,0,0.15*Math.PI,'ZYX']}}
+  ],
+  view: {color: 0x995cd8, rotation: [-0.726,0,0], center: [15,9,5], radius: 52,
+    toggle: ['Fit cap','Remove cap']},
+  poster: 'render.webp',
+  photos: [
+    ['basket.webp', 'Basket and mounting holes'],
+    ['base.webp', 'Original base and broken stud'],
+    ['ribs.webp', 'Inside the twist cap'],
+    ['face.webp', 'Smooth outer face']
+  ]
+}, {
   id: 'shredder-gear',
   title: 'Shredder gear',
   category: 'Replacement part',
@@ -47,9 +71,9 @@ const models = [{
   parts: [
     {file: 'case_body.stl', label: 'Body STL'},
     // Undo the flat print orientation from case.py, then slide along +Y.
-    {file: 'case_lid.stl', label: 'Lid STL', rotateY: Math.PI/2, position: [12.5,0,44.68], slide: [0,29,0]}
+    {file: 'case_lid.stl', label: 'Lid STL', rotation: [0,Math.PI/2,0], position: [12.5,29,44.68], fitted: {position: [12.5,0,44.68]}}
   ],
-  view: {color: 0x139ca1, rotation: [-1.13,0,-0.995], center: [3,13,23.2], radius: 36},
+  view: {color: 0x139ca1, rotation: [-1.13,0,-0.995], center: [3,13,23.2], radius: 36, toggle: ['Close lid','Open lid']},
   poster: 'render.webp',
   sourceTitle: 'CAD views and wiring',
   photos: [
